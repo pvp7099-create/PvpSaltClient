@@ -16,6 +16,9 @@ public class ModuleManager {
     /** Right Shift opens the click GUI (same as Prestige). */
     public static final int GUI_KEY = GLFW.GLFW_KEY_RIGHT_SHIFT;
 
+    /** Frame partial tick, updated before HUD modules render. */
+    public static float partialTick;
+
     public final List<Module> modules = new ArrayList<>();
     private final Map<Module, Boolean> keyState = new HashMap<>();
     private boolean guiKeyDown;
@@ -32,6 +35,10 @@ public class ModuleManager {
         reg(new DamageIndicator());
         reg(new AutoSpearSwap());
         reg(new AutoStunSlam());
+        reg(new CrystalSwap());
+        reg(new AutoHitCrystal());
+        reg(new AutoTotem());
+        reg(new QuickPearl());
         // HUD
         reg(new FpsDisplay());
         reg(new PingDisplay());
@@ -47,13 +54,16 @@ public class ModuleManager {
         reg(new BlockIndicator());
         reg(new ItemInfo());
         reg(new AutoHideHud());
+        reg(new NowPlaying());
         // Visuals
         reg(new Zoom());
         reg(new Fullbright());
         reg(new AutoPerspective());
+        reg(new Hitbox());
         // Utility
         reg(new DropPrevention());
         reg(new ElytraSwap());
+        reg(new MusicModule());
         reg(new AutoText(1, "/spawn"));
         reg(new AutoText(2, "gg"));
         reg(new AutoText(3, "/kit"));
@@ -97,7 +107,8 @@ public class ModuleManager {
         for (Module m : modules) if (m.enabled) m.onTick();
     }
 
-    public void render(GuiGraphics g) {
+    public void render(GuiGraphics g, float pt) {
+        partialTick = pt;
         Minecraft mc = Minecraft.getInstance();
         CpsTracker.update();
         if (mc.player == null || mc.options.hideGui) return;
@@ -111,6 +122,7 @@ public class ModuleManager {
     }
 
     public void shutdown() {
+        com.pvpsalt.client.util.MusicPlayer.stop();
         for (Module m : modules) if (m.hold && m.enabled) m.setEnabled(false);
     }
 }

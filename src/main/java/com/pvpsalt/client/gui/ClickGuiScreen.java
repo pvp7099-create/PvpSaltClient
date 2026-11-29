@@ -6,7 +6,10 @@ import com.pvpsalt.client.config.ConfigManager;
 import com.pvpsalt.client.module.Category;
 import com.pvpsalt.client.module.Module;
 import com.pvpsalt.client.module.ModuleManager;
+import com.pvpsalt.client.module.MusicModule;
 import com.pvpsalt.client.setting.Setting;
+import com.pvpsalt.client.util.MusicPlayer;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -25,13 +28,16 @@ public class ClickGuiScreen extends Screen {
     private static final int BG = 0xF010101A, SIDE = 0xFF0C0C13, CARD = 0xFF171720, HOVER = 0xFF1F1F2B,
         TEXT = 0xFFECECF1, DIM = 0xFF80808F, OFF = 0xFF353541, LINE = 0xFF22222E;
     private static final int SIDEW = 150, GAP = 3, SH = 20;
-    private static final int K_MODULE = 0, K_SETTING = 1, K_KEY = 2, K_CONFIG = 3, K_THEME = 4, K_OPT = 5;
+    private static final int K_MODULE = 0, K_SETTING = 1, K_KEY = 2, K_CONFIG = 3, K_THEME = 4, K_OPT = 5,
+        K_MCTRL = 6, K_SONG = 7, K_INFO = 8;
+    private static final int[] MC_W = {66, 50, 50, 62};
 
     private enum Page {
         COMBAT("Combat", "Legit PvP tools", Category.COMBAT),
         HUD("HUD", "On-screen info", Category.HUD),
         VISUALS("Visuals", "Camera & rendering", Category.VISUALS),
         MISC("Misc", "Chat & helpers", Category.UTILITY),
+        MUSIC("Music", "Play your songs", null),
         CONFIGS("Configs", "Save your setups", null),
         THEMES("Themes", "Pick your color", null),
         SETTINGS("Settings", "Customize your UI", null);
@@ -60,7 +66,7 @@ public class ClickGuiScreen extends Screen {
     @Override public boolean isPauseScreen() { return false; }
 
     @Override
-    protected void init() { calc(); refreshConfigs(); }
+    protected void init() { calc(); refreshConfigs(); MusicPlayer.refresh(); }
 
     @Override
     public void removed() { ConfigManager.save(); }
@@ -134,6 +140,18 @@ public class ClickGuiScreen extends Screen {
                     rows.add(new Row(K_KEY, m, null, null, 0, y, SH)); y += SH + GAP + 5;
                 }
             }
+        } else if (page == Page.MUSIC) {
+            MusicModule music = mm.get(MusicModule.class);
+            rows.add(new Row(K_MCTRL, null, null, null, 0, y, 34)); y += 34 + GAP;
+            if (music != null) {
+                for (Setting st : music.settings) { rows.add(new Row(K_SETTING, music, st, null, 0, y, SH)); y += SH + GAP; }
+            }
+            y += 4;
+            List<Path> songs = MusicPlayer.songs();
+            if (songs.isEmpty()) { rows.add(new Row(K_INFO, null, null, null, 0, y, 44)); y += 44 + GAP; }
+            for (int i = 0; i < songs.size(); i++) {
+                rows.add(new Row(K_SONG, null, null, songs.get(i).getFileName().toString(), i, y, 28)); y += 28 + GAP;
+            }
         } else if (page == Page.CONFIGS) {
             int i = 0;
             for (String n : configs) {
@@ -163,6 +181,12 @@ public class ClickGuiScreen extends Screen {
         return which == 0 ? applyX : which == 1 ? shareX : delX;
     }
     private static int cfgBtnW(int which) { return which == 0 ? 52 : which == 1 ? 46 : 34; }
+
+    private int mctrlX(int i) {
+        int x = cx() + 10;
+        for (int k = 0; k < i; k++) x += MC_W[k] + 6;
+        return x;
+    }
 
     // ---- render -----------------------------------------------------------
     @Override
@@ -295,6 +319,29 @@ public class ClickGuiScreen extends Screen {
                     button(g, bx, by, bw, 18, labels[i], i == 0 ? accent() : CARD + 0x101010, in(mx, my, bx, by, bw, 18));
                 }
             }
+            case K_MCTRL -> {
+                rr(g, x, sy, w, r.h(), 6, bg);
+                String[] lb = {MusicPlayer.isPaused() ? "Resume" : "Pause", "Next", "Stop", "Refresh"};
+                for (int i = 0; i < 4; i++) {
+                    int bx = mctrlX(i), by = sy + (r.h() - 20) / 2;
+                    button(g, bx, by, MC_W[i], 20, lb[i], i == 0 ? accent() : CARD + 0x101010, in(mx, my, bx, by, MC_W[i], 20));
+                }
+                String np = MusicPlayer.current() == null ? "Nothing playing" : MusicPlayer.title();
+                String shown = fit(np, Math.max(40, w - 250));
+                txt(g, shown, x + w - 10 - font.width(shown), sy + (r.h() - 8) / 2, MusicPlayer.current() == null ? DIM : accent());
+            }
+            case K_SONG -> {
+                rr(g, x, sy, w, r.h(), 6, bg);
+                boolean playing = MusicPlayer.current() != null && MusicPlayer.current().getFileName().toString().equals(r.name());
+                txt(g, fit(r.name(), w - 90), x + 12, sy + 10, playing ? accent() : TEXT);
+                String t = playing ? "Playing" : "Play";
+                txt(g, t, x + w - 12 - font.width(t), sy + 10, playing ? accent() : DIM);
+            }
+            case K_INFO -> {
+                rr(g, x, sy, w, r.h(), 6, CARD);
+                txt(g, "No songs yet. Put .mp3 or .wav files in this folder, then press Refresh:", x + 12, sy + 8, DIM);
+                txt(g, font.plainSubstrByWidth(MusicPlayer.dir().toString(), w - 24, true), x + 12, sy + 24, TEXT);
+            }
             case K_THEME -> {
                 rr(g, x, sy, w, r.h(), 6, bg);
                 rr(g, x + 10, sy + 7, 16, 16, 4, Theme.COLORS[r.idx()]);
@@ -335,6 +382,7 @@ public class ClickGuiScreen extends Screen {
             if (in(mx, my, px + 8, py + 78 + i * nh, SIDEW - 16, nh - 2)) {
                 page = pages[i]; search = ""; scroll = 0;
                 if (page == Page.CONFIGS) refreshConfigs();
+                if (page == Page.MUSIC) MusicPlayer.refresh();
                 return true;
             }
         }
@@ -386,6 +434,21 @@ public class ClickGuiScreen extends Screen {
                         } else { ConfigManager.deleteProfile(r.name()); refreshConfigs(); say("Deleted " + r.name()); }
                     }
                 }
+                case K_MCTRL -> {
+                    int by = sy + (r.h() - 20) / 2;
+                    for (int i = 0; i < 4; i++) {
+                        if (!in(mx, my, mctrlX(i), by, MC_W[i], 20)) continue;
+                        if (i == 0) MusicPlayer.togglePause();
+                        else if (i == 1) MusicPlayer.next();
+                        else if (i == 2) MusicPlayer.stop();
+                        else { MusicPlayer.refresh(); say("Found " + MusicPlayer.songs().size() + " songs"); }
+                    }
+                }
+                case K_SONG -> {
+                    List<Path> songs = MusicPlayer.songs();
+                    if (r.idx() < songs.size()) MusicPlayer.play(songs.get(r.idx()));
+                }
+                case K_INFO -> { }
                 case K_THEME -> Theme.index = r.idx();
                 default -> { if (r.idx() == 0) Theme.showDesc = !Theme.showDesc; else Theme.dim = !Theme.dim; }
             }

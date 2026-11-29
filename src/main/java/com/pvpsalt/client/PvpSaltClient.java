@@ -19,9 +19,10 @@ public class PvpSaltClient implements ClientModInitializer {
     public void onInitializeClient() {
         modules = new ModuleManager();
         ConfigManager.load();
+        com.pvpsalt.client.util.MusicPlayer.refresh();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> modules.tick());
-        HudRenderCallback.EVENT.register((graphics, tickCounter) -> modules.render(graphics));
+        HudRenderCallback.EVENT.register((graphics, tickCounter) -> modules.render(graphics, tickCounter.getGameTimeDeltaPartialTick(false)));
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (player instanceof LocalPlayer) CombatStats.onAttack(player, entity);
             return InteractionResult.PASS;

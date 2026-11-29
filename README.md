@@ -6,7 +6,10 @@ Sidebar GUI with feature search, Configs (save / apply / share / import), Themes
 
 Modules: Keystrokes, CPS, Reach/Combo Display, Damage Indicator, Toggle Sprint/Sneak, Jump Reset, Auto Spear Swap, Auto Stun Slam,
 FPS, Ping, Speed, Clock, Memory, Server Info, Coordinates, Item Counter, Pack Display, Armor Status, Potion Effects,
-Block Indicator, Item Info, Autohide HUD, Zoom, Fullbright, Auto Perspective, Drop Prevention, Elytra Swap, Auto Text x3.
+Block Indicator, Item Info, Autohide HUD, Zoom, Fullbright, Auto Perspective, Hitbox (custom color), Drop Prevention, Elytra Swap, Auto Text x3,
+CPvP helpers (Crystal Swap, Auto Hit Crystal, Auto Totem, Quick Pearl), Music Player + Now Playing.
+
+Music: put .mp3 / .wav files in `config/pvpsaltclient/music`, open the Music page and click a song.
 
 ## Install
 1. Install Fabric Loader 0.18+ and put **Fabric API** in your `mods` folder.
