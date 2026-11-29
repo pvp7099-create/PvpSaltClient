@@ -3,7 +3,7 @@ package com.pvpsalt.client.module;
 import net.minecraft.client.gui.GuiGraphics;
 
 public class PingDisplay extends HudModule {
-    public PingDisplay() { super("Ping", "Server latency.", Category.HUD, 6, 22); }
+    public PingDisplay() { super("Ping", "Server latency.", Category.HUD, 6, 20); }
 
     @Override
     protected void draw(GuiGraphics g, int x, int y) {

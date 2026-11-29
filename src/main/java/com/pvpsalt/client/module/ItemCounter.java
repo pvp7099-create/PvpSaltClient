@@ -10,7 +10,7 @@ public class ItemCounter extends HudModule {
         "end_crystal", "obsidian", "totem_of_undying", "golden_apple", "ender_pearl",
         "respawn_anchor", "glowstone", "experience_bottle", "arrow", "cobweb"));
 
-    public ItemCounter() { super("Item Counter", "Counts an item in your inventory.", Category.HUD, 6, 54); }
+    public ItemCounter() { super("Item Counter", "Counts an item in your inventory.", Category.HUD, 6, 134); }
 
     @Override
     protected void draw(GuiGraphics g, int x, int y) {

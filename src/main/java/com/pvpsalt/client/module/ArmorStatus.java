@@ -10,7 +10,7 @@ public class ArmorStatus extends HudModule {
     private static final EquipmentSlot[] SLOTS = {
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
 
-    public ArmorStatus() { super("Armor Status", "Equipped armor and durability.", Category.HUD, 6, 250); }
+    public ArmorStatus() { super("Armor Status", "Equipped armor and durability.", Category.HUD, 6, 225); }
 
     @Override
     protected void draw(GuiGraphics g, int x, int y) {

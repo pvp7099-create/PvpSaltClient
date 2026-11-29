@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 public class ComboDisplay extends HudModule {
     private final Setting.Bool alwaysShow = add(new Setting.Bool("Always show", true));
 
-    public ComboDisplay() { super("Combo Display", "Consecutive hits without being hit.", Category.COMBAT, 6, 192); }
+    public ComboDisplay() { super("Combo Display", "Consecutive hits without being hit.", Category.COMBAT, 110, 104); }
 
     @Override
     protected void draw(GuiGraphics g, int x, int y) {

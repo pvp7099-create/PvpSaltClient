@@ -4,7 +4,7 @@ import com.pvpsalt.client.util.CpsTracker;
 import net.minecraft.client.gui.GuiGraphics;
 
 public class Cps extends HudModule {
-    public Cps() { super("CPS", "Clicks per second (left | right).", Category.COMBAT, 6, 160); }
+    public Cps() { super("CPS", "Clicks per second (left | right).", Category.COMBAT, 110, 76); }
 
     @Override
     protected void draw(GuiGraphics g, int x, int y) {

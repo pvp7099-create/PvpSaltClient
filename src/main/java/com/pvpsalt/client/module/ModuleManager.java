@@ -29,6 +29,7 @@ public class ModuleManager {
         reg(new ToggleSprint());
         reg(new ToggleSneak());
         reg(new JumpReset());
+        reg(new DamageIndicator());
         reg(new AutoSpearSwap());
         reg(new AutoStunSlam());
         // HUD
@@ -38,11 +39,21 @@ public class ModuleManager {
         reg(new ItemCounter());
         reg(new ArmorStatus());
         reg(new PotionEffects());
+        reg(new SpeedDisplay());
+        reg(new ClockDisplay());
+        reg(new MemoryDisplay());
+        reg(new ServerInfo());
+        reg(new PackDisplay());
+        reg(new BlockIndicator());
+        reg(new ItemInfo());
+        reg(new AutoHideHud());
         // Visuals
         reg(new Zoom());
         reg(new Fullbright());
+        reg(new AutoPerspective());
         // Utility
         reg(new DropPrevention());
+        reg(new ElytraSwap());
         reg(new AutoText(1, "/spawn"));
         reg(new AutoText(2, "gg"));
         reg(new AutoText(3, "/kit"));
@@ -90,7 +101,13 @@ public class ModuleManager {
         Minecraft mc = Minecraft.getInstance();
         CpsTracker.update();
         if (mc.player == null || mc.options.hideGui) return;
-        for (Module m : modules) if (m.enabled) m.onRender(g);
+        AutoHideHud ah = get(AutoHideHud.class);
+        boolean hide = ah != null && ah.enabled && ah.hidden();
+        for (Module m : modules) {
+            if (!m.enabled) continue;
+            if (hide && m instanceof HudModule) continue;
+            m.onRender(g);
+        }
     }
 
     public void shutdown() {

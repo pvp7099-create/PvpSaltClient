@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 public class Coordinates extends HudModule {
     private final Setting.Bool biome = add(new Setting.Bool("Show biome", true));
 
-    public Coordinates() { super("Coordinates", "XYZ, facing direction and biome.", Category.HUD, 6, 38); }
+    public Coordinates() { super("Coordinates", "XYZ, facing direction and biome.", Category.HUD, 6, 90); }
 
     @Override
     protected void draw(GuiGraphics g, int x, int y) {

@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 
 public class Keystrokes extends HudModule {
     public Keystrokes() {
-        super("Keystrokes", "Shows live keyboard and mouse presses.", Category.COMBAT, 6, 90);
+        super("Keystrokes", "Shows live keyboard and mouse presses.", Category.COMBAT, 110, 6);
     }
 
     @Override

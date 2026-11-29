@@ -4,7 +4,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public class PotionEffects extends HudModule {
-    public PotionEffects() { super("Potion Effects", "Active effects with timers.", Category.HUD, 6, 330); }
+    public PotionEffects() { super("Potion Effects", "Active effects with timers.", Category.HUD, 6, 305); }
 
     @Override
     protected void draw(GuiGraphics g, int x, int y) {
